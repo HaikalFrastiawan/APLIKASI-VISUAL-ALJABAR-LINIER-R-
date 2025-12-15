@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title> Aljabar Linier R³</title>
+<script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+
+<style>
+body{
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: linear-gradient(120deg,#1d2671,#c33764);
+    margin:0;
+    padding:20px;
+}
+h1{
+    text-align:center;
+    color:#fff;
+    margin-bottom:20px;
+}
+.container{
+    background:#fff;
+    max-width:1250px;
+    margin:auto;
+    border-radius:14px;
+    padding:20px;
+    box-shadow:0 15px 30px rgba(0,0,0,.35);
+}
+.grid{
+    display:grid;
+    grid-template-columns:1fr 2fr;
+    gap:20px;
+}
+h2,h3{color:#1d2671;}
+select,input,button{
+    width:100%;
+    padding:9px;
+    margin-bottom:8px;
+    border-radius:8px;
+    border:1px solid #ccc;
+    font-size:14px;
+}
+button{
+    background:#1d2671;
+    color:#fff;
+    font-weight:bold;
+    cursor:pointer;
+}
+button:hover{background:#c33764;}
+.result{
+    background:#eef1ff;
+    padding:10px;
+    border-radius:10px;
+    margin-top:10px;
+    font-weight:bold;
+}
+#plot{
+    height:560px;
+}
+.hidden{display:none;}
+.footer{
+    margin-top:10px;
+    text-align:center;
+    font-size:13px;
+    color:#666;
+}
+</style>
+</head>
+
+<body>
+    <h1>📊 Visualisasi Aljabar Linier Ruang R³</h1>
+    
+    
+<div class="container">
+<div class="grid">
+
+<!-- PANEL INPUT -->
+<div>
+<h2>⚙️ Menu</h2>
+<select id="menu" onchange="ubahMenu()">
+<option value="">-- Pilih Opsi --</option>
+<option value="1">Opsi 1: Proyeksi & Ortogonal</option>
+<option value="2">Opsi 2: Jarak Dua Titik</option>
+</select>
+
+<!-- OPSI 1 -->
+<div id="opsi1" class="hidden">
+<h3>Vektor u</h3>
+<input id="ux" placeholder="u₁">
+<input id="uy" placeholder="u₂">
+<input id="uz" placeholder="u₃">
+
+<h3>Vektor a</h3>
+<input id="ax" placeholder="a₁">
+<input id="ay" placeholder="a₂">
+<input id="az" placeholder="a₃">
+
+<button onclick="hitungProyeksi()">Hitung & Visualisasikan</button>
+<div class="result" id="hasil1"></div>
+</div>
+
+<!-- OPSI 2 -->
+<div id="opsi2" class="hidden">
+<h3>Titik P</h3>
+<input id="x1" placeholder="x₁">
+<input id="y1" placeholder="y₁">
+<input id="z1" placeholder="z₁">
+
+<h3>Titik Q</h3>
+<input id="x2" placeholder="x₂">
+<input id="y2" placeholder="y₂">
+<input id="z2" placeholder="z₂">
+
+<button onclick="hitungJarak()">Hitung & Visualisasikan</button>
+<div class="result" id="hasil2"></div>
+</div>
+</div>
+
+<!-- GRAFIK -->
+<div id="plot"></div>
+
+</div>
+<div class="footer">
+     Haikal Frastiawan - 411242044
+</div>
+</div>
+
+<script>
+/* ========== UTIL ========== */
+function resetPlot(){
+    Plotly.newPlot("plot",[
+        {
+            type:'scatter3d',
+            x:[0],y:[0],z:[0],
+            mode:'markers',
+            marker:{size:5,color:'black'},
+            name:'Origin (0,0,0)'
+        }
+    ],{
+        title:"Ruang R³",
+        scene:{
+            xaxis:{title:"X",showgrid:true},
+            yaxis:{title:"Y",showgrid:true},
+            zaxis:{title:"Z",showgrid:true},
+            aspectmode:"cube"
+        }
+    });
+}
+
+function ubahMenu(){
+    opsi1.classList.add("hidden");
+    opsi2.classList.add("hidden");
+    resetPlot();
+    if(menu.value==="1") opsi1.classList.remove("hidden");
+    if(menu.value==="2") opsi2.classList.remove("hidden");
+}
+
+/* ========== OPSI 1 ========== */
+function hitungProyeksi(){
+    let u=[+ux.value,+uy.value,+uz.value];
+    let a=[+ax.value,+ay.value,+az.value];
+
+    let dot=u[0]*a[0]+u[1]*a[1]+u[2]*a[2];
+    let na=a[0]**2+a[1]**2+a[2]**2;
+
+    let p=a.map(v=>dot/na*v);
+    let o=u.map((v,i)=>v-p[i]);
+
+    hasil1.innerHTML=
+    `Proyeksi u ke a = (${p.map(x=>x.toFixed(2)).join(", ")})<br>
+     Vektor Ortogonal = (${o.map(x=>x.toFixed(2)).join(", ")})`;
+
+    Plotly.newPlot("plot",[
+        {type:'scatter3d',x:[0,u[0]],y:[0,u[1]],z:[0,u[2]],
+         mode:'lines+markers',line:{width:6,color:'blue'},name:'u'},
+        {type:'scatter3d',x:[0,a[0]],y:[0,a[1]],z:[0,a[2]],
+         mode:'lines+markers',line:{width:6,color:'red'},name:'a'},
+        {type:'scatter3d',x:[0,p[0]],y:[0,p[1]],z:[0,p[2]],
+         mode:'lines+markers',line:{dash:'dot',width:6,color:'green'},name:'projₐ(u)'},
+        {type:'scatter3d',x:[p[0],u[0]],y:[p[1],u[1]],z:[p[2],u[2]],
+         mode:'lines+markers',line:{dash:'dash',width:6,color:'purple'},name:'ortogonal'}
+    ],{
+        title:"Proyeksi & Ortogonal Vektor (R³)",
+        scene:{xaxis:{},yaxis:{},zaxis:{},aspectmode:"cube"}
+    });
+}
+
+/* ========== OPSI 2 ========== */
+function hitungJarak(){
+    let P=[+x1.value,+y1.value,+z1.value];
+    let Q=[+x2.value,+y2.value,+z2.value];
+
+    let d=Math.sqrt(
+        (P[0]-Q[0])**2+
+        (P[1]-Q[1])**2+
+        (P[2]-Q[2])**2
+    );
+
+    hasil2.innerHTML="Jarak = "+d.toFixed(4);
+
+    Plotly.newPlot("plot",[
+        {type:'scatter3d',x:[P[0]],y:[P[1]],z:[P[2]],
+         mode:'markers',marker:{size:6,color:'blue'},name:'P'},
+        {type:'scatter3d',x:[Q[0]],y:[Q[1]],z:[Q[2]],
+         mode:'markers',marker:{size:6,color:'red'},name:'Q'},
+        {type:'scatter3d',x:[P[0],Q[0]],y:[P[1],Q[1]],z:[P[2],Q[2]],
+         mode:'lines',line:{width:6,color:'green'},name:'Jarak'}
+    ],{
+        title:"Jarak Dua Titik di R³",
+        scene:{xaxis:{},yaxis:{},zaxis:{},aspectmode:"cube"}
+    });
+}
+
+resetPlot();
+</script>
+
+</body>
+</html>
